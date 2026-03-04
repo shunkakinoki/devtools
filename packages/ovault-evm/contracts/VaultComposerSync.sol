@@ -385,10 +385,13 @@ contract VaultComposerSync is IVaultComposerSync, ReentrancyGuard {
         address _refundAddress,
         uint256 _msgValue
     ) internal virtual {
+        bytes memory composeMsg = _message.composeMsg();
+        (,, address refundTo) = abi.decode(composeMsg, (SendParam, uint256, address));
+
         /// @dev Extracted from the _message header. Will always be part of the _message since it is created by lzReceive
         SendParam memory refundSendParam;
         refundSendParam.dstEid = OFTComposeMsgCodec.srcEid(_message);
-        refundSendParam.to = OFTComposeMsgCodec.composeFrom(_message);
+        refundSendParam.to = refundTo;
         refundSendParam.amountLD = _amount;
 
         _sendRemote(_oft, refundSendParam, _refundAddress, _msgValue);
